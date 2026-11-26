@@ -6,16 +6,16 @@
 - [x] Capture local Herdr API schema fixture (`fixtures/herdr/schema-v0.9.3-p22.json`)
 - [x] Write `docs/architecture/ADR-001-external-herdr-runtime.md`
 
-## M0 — Runtime Feasibility (Current Active Milestone)
+## M0 — Runtime Feasibility (Completed ✅)
 **Outcome:** HexAgents can control Herdr without modifying Herdr.
-- [ ] Create Cargo workspace (`Cargo.toml`) with `crates/herdr-client` and `crates/cli`
-- [ ] Discover or start a local Herdr server (`herdr status` / socket path resolution)
-- [ ] Implement newline-delimited JSON socket client (`ping`, capability/protocol negotiation, snapshot, event subscription)
-- [ ] Implement pane listing, workspace listing, and detected agent state display
-- [ ] Implement sending input (`send_input` / `pane` send) and reading pane output
-- [ ] Implement `hexagents` M0 CLI commands (`doctor`, `panes`, `agents`, `watch`, `send`, `read`)
-- [ ] Verify Windows AF_UNIX socket behavior with recorded fixtures and live smoke test against local Herdr 0.9.3
-- [ ] Document observed Herdr API capabilities and any gaps in `MEMORY.md`
+- [x] Create Cargo workspace (`Cargo.toml`) with `crates/herdr-client` and `crates/cli`
+- [x] Discover or start a local Herdr server (`herdr status` / socket path resolution)
+- [x] Implement newline-delimited JSON socket client (`ping`, capability/protocol negotiation, snapshot, event subscription)
+- [x] Implement pane listing, workspace listing, and detected agent state display
+- [x] Implement sending input (`send_input` / `pane` send) and reading pane output
+- [x] Implement `hexagents` M0 CLI commands (`doctor`, `panes`, `agents`, `watch`, `send`, `read`, `server start`)
+- [x] Verify Windows Named Pipe (`\\.\pipe\<socket_path>`) and Unix socket behavior with recorded fixtures, mock IPC tests, and live smoke test against local Herdr 0.9.3
+- [x] Document observed Herdr API capabilities and gaps in `MEMORY.md`
 
 ## M1 — CLI Vertical Slice
 - [ ] Add `crates/domain`, `crates/protocol`, `crates/storage` (SQLite WAL)

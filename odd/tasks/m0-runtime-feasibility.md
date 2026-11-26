@@ -1,5 +1,5 @@
 # Feature: M0 — Runtime Feasibility
-Status: in_progress
+Status: completed
 Branch: feat/m0-runtime-feasibility
 
 ## Specs
@@ -13,10 +13,10 @@ Branch: feat/m0-runtime-feasibility
 - **S8:** "Create the Cargo workspace and `herdr-client` crate. Capture the Herdr API schema as a development fixture. Implement connection, `ping`, snapshot, and event subscription. Implement a small CLI that lists panes and agent states."
 
 ## Tasks
-- [x] T0 | S7, S8 | inline | pending — Initialize Git repo, scaffolding docs, ADR-001, and capture `fixtures/herdr/schema-v0.9.3-p22.json`.
-- [ ] T1 | S1, S2, S3, S4, S5, S6, S8 | delegated (backend-architect) | pending — Create Cargo workspace (`Cargo.toml`), `crates/herdr-client` (socket discovery/start, protocol negotiation/ping, snapshot, workspaces/panes/agents, event subscription, send input, read pane output), and `crates/cli` (`hexagents doctor`, `panes`, `agents`, `watch`, `send`, `read`).
-- [ ] T2 | S1-S6, S8 | delegated (qa-tester) | pending — Add unit, schema/fixture, boundary/error-handling, and live Windows Herdr smoke tests; run full `cargo test`, `cargo clippy`, `cargo fmt --check`, and issue QA verdict.
-- [ ] T3 | S7 | inline | pending — Record verified M0 findings and any Herdr API gaps in `MEMORY.md` and `PLAN.md`, and finalize work-unit commits.
+- [x] T0 | S7, S8 | inline | e1f5669 — Initialize Git repo, scaffolding docs, ADR-001, and capture `fixtures/herdr/schema-v0.9.3-p22.json`.
+- [x] T1 | S1, S2, S3, S4, S5, S6, S8 | delegated (backend-architect) | db6f6a8 — Create Cargo workspace (`Cargo.toml`), `crates/herdr-client`, and `crates/cli` (`hexagents doctor`, `panes`, `agents`, `watch`, `send`, `read`, `server start`).
+- [x] T2 | S1-S6, S8 | delegated (qa-tester) | db6f6a8 — Fixed `PaneOutputMatchedEvent` schema alignment, added 18 boundary/mock-IPC/CLI smoke tests (28/28 passing), verified live Windows Herdr 0.9.3 smoke test, verdict `[ESTADO: APROBADO ✅]`.
+- [x] T3 | S7 | inline | pending — Record verified M0 findings and Herdr API observations in `MEMORY.md`, `PLAN.md`, and `CHECKLIST.md`.
 
 ## Log
 - **L1:** User provided the full `# HexAgents — Project Plan` ending with "Create the repository and execute M0 before designing additional orchestration features. The first implementation decision should be based on an observed Herdr API gap, not on an assumed need to fork the runtime." and confirmed: "procede, el repo es https://github.com/BillyHz/HexAgents.git, para los commits".

@@ -1,5 +1,18 @@
 # MEMORY — Architecture Decisions & Technical Log
 
+### [2026-11-26] - M0 Verified: Windows Named Pipe Transport & Herdr Protocol v22 Findings
+- **Context:** Executed M0 (Runtime Feasibility) by implementing `crates/herdr-client` and `crates/cli` (`hexagents`) and validating against local `herdr 0.9.3` (protocol 22, schema version 1) on Windows.
+- **Resolution:**
+  - **Windows IPC Transport (Critical Correction):** Although `herdr status` prints `socket: C:\Users\bilam\AppData\Roaming\herdr\herdr.sock`, on Windows Herdr 0.9.3 writes a `<pid>:<timestamp_nanos>` marker file to `herdr.sock` and listens on a **Windows Named Pipe** at `\\.\pipe\<socket_path>`. `crates/herdr-client` connects natively via `tokio::net::windows::named_pipe::ClientOptions` (with `ERROR_PIPE_BUSY` retry) on Windows and `tokio::net::UnixStream` on Unix.
+  - **Protocol v22 Methods Verified:** `ping`, `session.snapshot`, `workspace.list`, `pane.list`, `agent.list`, `events.subscribe`, `pane.send_text`, `pane.send_keys`, `pane.send_input`, `pane.read`.
+  - **Protocol v22 Limitations Recorded (Non-blocking for M0, no fork required):**
+    1. `pane.agent_status_changed`, `pane.scroll_changed`, and `pane.output_matched` are per-pane subscriptions requiring `pane_id` (no wildcard/global subscription). Clients monitoring all panes must subscribe to global `pane.created` / `pane.agent_detected` plus attach per-pane subscriptions.
+    2. Wire events use both snake_case (`EventEnvelope`) and dot-separated (`SubscriptionEventEnvelope`) naming styles; `WireEventEnvelope::into_typed()` normalizes both.
+    3. On Windows, `herdr 0.9.3` reports `live_handoff=false`, `detached_server_daemon=false`, `ssh_agent_registration=false`, `surface_interest=true`, `health_check=true`.
+  - **QA Bugfix:** Fixed `PaneOutputMatchedEvent` in `crates/herdr-client/src/protocol.rs` to match `schema-v0.9.3-p22.json` (`{ pane_id, matched_line, read: PaneReadResult }`), where `workspace_id` and `revision` live inside `read`.
+  - **Verification:** `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace` (28 passed, 0 failed), and live Windows smoke test (`server start`, `doctor`, `panes`, `agents`, `server stop`) all passed.
+- **Impact:** M0 is complete and approved. Forking Herdr is NOT needed. M1 (`crates/domain`, `crates/storage`, SQLite WAL, `run`) can build directly on `crates/herdr-client`.
+
 ### [2026-11-26] - Initial Environment & Herdr 0.9.3 Boundary Discovery
 - **Context:** Initialized HexAgents workspace on Windows (`c:\Proyectos\HexAgents`) with remote `https://github.com/BillyHz/HexAgents.git` to execute M0 (Runtime Feasibility).
 - **Resolución:**
