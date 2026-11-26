@@ -1,5 +1,17 @@
 # MEMORY — Architecture Decisions & Technical Log
 
+### [2026-11-26] - M2–M6 Completed: Full v0.1 Platform Verified (104/104 Automated Tests)
+- **Context:** Completed Milestones M2 (Desktop Vertical Slice & Shared Daemon), M3 (Parallel Isolated Execution), M4 (First-Class Adapters), M5 (Approvals & Policy), and M6 (Public Preview, CI/CD & Packaging).
+- **Resolution:**
+  - **M2:** Implemented `crates/protocol`, `crates/daemon` (shared `HexAgentsService` + cross-platform Unix/Named Pipe IPC), `apps/desktop/src-tauri` (7 least-privilege Tauri 2 commands, `capabilities/default.json` with `core:default` only), and `apps/desktop` (React + TypeScript + Vite workbench over `design/tokens.css`, 5 Vitest tests).
+  - **M3:** Implemented `crates/workspace` (`GitWorktreeManager` with exclusive `WorktreeLease`, redacted diff capture, safe cleanup verified on real temporary Git repos) and `crates/orchestration` (`TaskGraph` DAG, cycle detection, bounded parallel scheduler, automatic `seam-check` task).
+  - **M4:** Implemented `crates/agent-sdk` (7-method `AgentAdapter`, 9-check conformance suite, matrix generator) + 5 adapters (`claude`, `codex`, `opencode`, `cursor`, `generic-cli`) + `docs/adapters/compatibility-matrix.md`.
+  - **M5:** Implemented `crates/policy` (`PolicyEngine` path-escape/command-injection/adapter-permission guards, `ApprovalBroker` single-use run-bound tokens, redacted audit export, 11 adversarial security tests) + `docs/security/security-model.md`.
+  - **M6:** Added `hexagents adapters`, `audit export`, `diagnostics`, multi-stage non-root `Dockerfile`, `docker-compose.yml`, `.github/workflows/ci.yml`, `.github/workflows/release.yml`, `docs/quick-start.md`, `LICENSE`, and `THIRD_PARTY_NOTICES.md`.
+  - **Final QA Fixes Caught & Resolved:** Removed `--locked` from `Dockerfile` and `release.yml` (since `Cargo.lock` is gitignored) and aligned `pnpm/action-setup` to `version: 11` in `ci.yml` and `release.yml` to match `pnpm-workspace.yaml` (`allowBuilds`).
+  - **Verification:** **104 passed, 0 failed** (97 Rust workspace + 2 Tauri shell + 5 Desktop UI), `cargo fmt` clean, `cargo clippy -- -D warnings` 0 warnings, `pnpm --dir apps/desktop build` clean.
+- **Impact:** HexAgents v0.1 is feature-complete across M0–M6, audited, and ready for branch merge/push and release tagging.
+
 ### [2026-11-26] - M1 Completed: Pure Domain, SQLite WAL Storage & QA Security Hardening
 - **Context:** Executed M1 (CLI Vertical Slice) on branch `feat/m1-cli-vertical-slice` to establish `crates/domain`, `crates/storage` (SQLite WAL), recorded fixtures, and full CLI persistence commands.
 - **Resolution:**

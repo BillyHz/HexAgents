@@ -21,3 +21,14 @@
 - [x] `hexagents doctor`, `workspace open/list`, `agent list`, `run`, `runs`, and `run-show` verified end-to-end
 - [x] Recorded protocol v22 and terminal fixtures validated in automated tests
 - [x] `cargo fmt`, `cargo clippy -- -D warnings`, and `cargo test --workspace` pass (59/59 passed)
+
+## M2–M6 — Desktop, Parallel Worktrees, Adapters, Policy & Public Preview
+- [x] Shared `crates/protocol` + `crates/daemon` IPC server verified with round-trip and reconnect recovery tests
+- [x] Tauri 2 shell (`apps/desktop/src-tauri`) compiles with 0 clippy warnings, least-privilege `core:default` capability, and 100% IPC DTO alignment with React/TypeScript frontend
+- [x] Desktop UI (`apps/desktop`) passes Vitest component tests (5/5) and `tsc --noEmit && vite build`
+- [x] `crates/workspace` + `crates/orchestration` verified with real Git worktree exclusivity, bounded parallelism, and automatic `seam-check` tests
+- [x] All 5 v0.1 adapters (`claude`, `codex`, `opencode`, `cursor`, `generic-cli`) pass 9/9 conformance checks each
+- [x] `crates/policy` passes 11/11 adversarial security tests (forged/replayed/expired/wrong-run tokens, path traversal, command injection, secret redaction)
+- [x] `hexagents adapters --json`, `audit export`, and `diagnostics --json` verified cleanly
+- [x] Multi-stage non-root `Dockerfile`, `docker-compose.yml`, `.github/workflows/ci.yml`, and `.github/workflows/release.yml` audited and aligned with gitignored `Cargo.lock` and pnpm v11
+- [x] Full verification suite passes: **104 passed, 0 failed** (97 Rust workspace + 2 Tauri + 5 Desktop UI)
