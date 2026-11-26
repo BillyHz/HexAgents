@@ -1,0 +1,13 @@
+[package]
+name = "hexagents-protocol"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Versioned local IPC protocol envelopes and shared runtime DTOs for HexAgents"
+
+[dependencies]
+chrono.workspace = true
+hexagents-domain = { path = "../domain" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true

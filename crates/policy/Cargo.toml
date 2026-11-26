@@ -1,0 +1,15 @@
+[package]
+name = "hexagents-policy"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Security policy engine, human approval broker, and redacted audit exporter for HexAgents"
+
+[dependencies]
+chrono.workspace = true
+hexagents-domain = { path = "../domain" }
+hexagents-storage = { path = "../storage" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+uuid.workspace = true

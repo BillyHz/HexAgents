@@ -2,16 +2,27 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::time::Duration;
 
-use chrono::Utc;
+use chrono::{DateTime, Utc};
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use herdr_client::{
     HerdrCliStatus, HerdrClient, HerdrDiscovery, HerdrError, HerdrEvent, PaneReadParams,
     PongResult, ReadFormat, ReadSource, Subscription, WorkspaceCreateParams,
 };
+use hexagents_adapter_claude::ClaudeAdapter;
+use hexagents_adapter_codex::CodexAdapter;
+use hexagents_adapter_cursor::CursorAdapter;
+use hexagents_adapter_generic_cli::GenericCliAdapter;
+use hexagents_adapter_opencode::OpenCodeAdapter;
+use hexagents_agent_sdk::{
+    AgentAdapter, ConformanceReport, render_compatibility_matrix, run_adapter_conformance_suite,
+};
 use hexagents_domain::{
     AdapterProfile, AgentCapabilities, AgentSession, AgentState, Artifact, ArtifactKind, Event,
-    Run, RunStatus, Workspace, builtin_adapter_profiles, resolve_adapter_profile,
+    Run, RunStatus, Workspace, builtin_adapter_profiles, redact_json_string, redact_secrets,
+    resolve_adapter_profile,
 };
+use hexagents_policy::{AuditFormat, PolicyError, export_audit_log, render_audit_log};
+use hexagents_protocol::PROTOCOL_VERSION;
 use hexagents_storage::{Storage, StorageError, StorageHealth, resolve_db_path};
 use serde::Serialize;
 use serde_json::json;
@@ -27,6 +38,9 @@ enum CliError {
 
     #[error("{0}")]
     Domain(#[from] hexagents_domain::DomainError),
+
+    #[error("{0}")]
+    Policy(#[from] PolicyError),
 
     #[error("json error: {0}")]
     Json(#[from] serde_json::Error),
@@ -84,6 +98,12 @@ enum Commands {
     Read(ReadArgs),
     /// Manage the local headless Herdr server.
     Server(ServerArgs),
+    /// Run capability and conformance verification across all built-in adapters.
+    Adapters(AdaptersArgs),
+    /// Export redacted audit logs from durable SQLite storage.
+    Audit(AuditArgs),
+    /// Generate a redacted diagnostics bundle for troubleshooting.
+    Diagnostics(DiagnosticsArgs),
 }
 
 #[derive(Debug, Args)]
@@ -304,6 +324,55 @@ struct ServerStartArgs {
     json: bool,
 }
 
+#[derive(Debug, Args)]
+struct AdaptersArgs {
+    /// Output machine-readable JSON.
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Debug, Args)]
+struct AuditArgs {
+    #[command(subcommand)]
+    command: AuditCommands,
+}
+
+#[derive(Debug, Subcommand)]
+enum AuditCommands {
+    /// Export redacted runs, sessions, events, and artifacts as JSONL or JSON.
+    Export(AuditExportArgs),
+}
+
+#[derive(Debug, Args)]
+struct AuditExportArgs {
+    /// Restrict export to a single run ID.
+    #[arg(long)]
+    run: Option<String>,
+
+    /// Write output to a file path instead of stdout.
+    #[arg(long)]
+    output: Option<PathBuf>,
+
+    /// Maximum number of recent runs to include when --run is omitted.
+    #[arg(long, default_value_t = 50)]
+    limit: usize,
+
+    /// Output pretty JSON instead of JSONL.
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Debug, Args)]
+struct DiagnosticsArgs {
+    /// Write diagnostics bundle to a file path instead of stdout.
+    #[arg(long)]
+    output: Option<PathBuf>,
+
+    /// Output machine-readable JSON.
+    #[arg(long)]
+    json: bool,
+}
+
 #[derive(Debug, Serialize)]
 struct DoctorReport {
     binary: String,
@@ -406,6 +475,11 @@ async fn run(cli: Cli) -> Result<(), CliError> {
                 cmd_server_start(&discovery, cli.socket, start_args).await
             }
         },
+        Commands::Adapters(args) => cmd_adapters(args),
+        Commands::Audit(args) => match args.command {
+            AuditCommands::Export(export_args) => cmd_audit_export(db_path, export_args),
+        },
+        Commands::Diagnostics(args) => cmd_diagnostics(&discovery, cli.socket, db_path, args).await,
     }
 }
 
@@ -1504,5 +1578,226 @@ async fn cmd_server_start(
         );
     }
 
+    Ok(())
+}
+
+#[derive(Debug, Serialize)]
+struct AdaptersConformanceSummary {
+    all_passed: bool,
+    adapter_count: usize,
+    reports: Vec<ConformanceReport>,
+}
+
+fn builtin_adapters() -> Vec<Box<dyn AgentAdapter>> {
+    vec![
+        Box::new(ClaudeAdapter::new()),
+        Box::new(CodexAdapter::new()),
+        Box::new(OpenCodeAdapter::new()),
+        Box::new(CursorAdapter::new()),
+        Box::new(GenericCliAdapter::new()),
+    ]
+}
+
+fn cmd_adapters(args: AdaptersArgs) -> Result<(), CliError> {
+    let adapters = builtin_adapters();
+    let reports: Vec<ConformanceReport> = adapters
+        .iter()
+        .map(|adapter| run_adapter_conformance_suite(adapter.as_ref()))
+        .collect();
+    let all_passed = reports.iter().all(|r| r.passed);
+
+    let summary = AdaptersConformanceSummary {
+        all_passed,
+        adapter_count: reports.len(),
+        reports,
+    };
+
+    if args.json {
+        println!("{}", serde_json::to_string_pretty(&summary)?);
+        return Ok(());
+    }
+
+    println!(
+        "Built-in HexAgents adapters ({}, all_passed={}):\n",
+        summary.adapter_count, summary.all_passed
+    );
+    print!("{}", render_compatibility_matrix(&summary.reports));
+    Ok(())
+}
+
+fn write_output_or_stdout(content: &str, output: Option<&Path>) -> Result<(), CliError> {
+    if let Some(path) = output {
+        if let Some(parent) = path.parent()
+            && !parent.as_os_str().is_empty()
+        {
+            std::fs::create_dir_all(parent)?;
+        }
+        std::fs::write(path, content)?;
+    } else {
+        println!("{content}");
+    }
+    Ok(())
+}
+
+fn cmd_audit_export(db_path: PathBuf, args: AuditExportArgs) -> Result<(), CliError> {
+    let storage = Storage::open(&db_path)?;
+    let export = export_audit_log(&storage, args.run.as_deref(), args.limit)?;
+    let format = if args.json {
+        AuditFormat::Json
+    } else {
+        AuditFormat::Jsonl
+    };
+    let rendered = render_audit_log(&export, format)?;
+    write_output_or_stdout(&rendered, args.output.as_deref())
+}
+
+#[derive(Debug, Serialize)]
+struct DiagnosticsBundle {
+    generated_at: DateTime<Utc>,
+    hexagents_version: String,
+    protocol_version: u32,
+    os: String,
+    arch: String,
+    rustc_version: Option<String>,
+    herdr_binary: String,
+    herdr_version: Option<String>,
+    herdr_reachable: bool,
+    herdr_error: Option<String>,
+    storage: Option<StorageHealth>,
+    storage_error: Option<String>,
+    adapter_conformance_passed: bool,
+    recent_events: Vec<Event>,
+}
+
+async fn detect_rustc_version() -> Option<String> {
+    let output = tokio::process::Command::new("rustc")
+        .arg("--version")
+        .output()
+        .await
+        .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    let text = String::from_utf8_lossy(&output.stdout).trim().to_string();
+    if text.is_empty() { None } else { Some(text) }
+}
+
+async fn cmd_diagnostics(
+    discovery: &HerdrDiscovery,
+    socket_override: Option<PathBuf>,
+    db_path: PathBuf,
+    args: DiagnosticsArgs,
+) -> Result<(), CliError> {
+    let rustc_version = detect_rustc_version().await;
+    let herdr_version = discovery
+        .binary_version()
+        .await
+        .ok()
+        .map(|v| redact_secrets(&v));
+
+    let socket_path = resolve_socket(discovery, socket_override).await.ok();
+    let (herdr_reachable, herdr_error) = match &socket_path {
+        Some(path) => match HerdrClient::connect(path).await {
+            Ok(mut client) => match client.negotiate().await {
+                Ok(_) => (true, None),
+                Err(err) => (false, Some(redact_secrets(&err.to_string()))),
+            },
+            Err(err) => (false, Some(redact_secrets(&err.to_string()))),
+        },
+        None => (
+            false,
+            Some("unable to resolve Herdr socket path".to_string()),
+        ),
+    };
+
+    let mut recent_events = Vec::new();
+    let (storage, storage_error) = match Storage::open(&db_path) {
+        Ok(store) => {
+            let health = store.health_check();
+            if let Ok(runs) = store.list_runs(10) {
+                for run in runs {
+                    if let Ok(events) = store.list_events_for_run(&run.id) {
+                        for evt in events {
+                            recent_events.push(Event {
+                                payload_json: redact_json_string(&evt.payload_json),
+                                ..evt
+                            });
+                        }
+                    }
+                }
+            }
+            recent_events.sort_by_key(|e| e.seq);
+            if recent_events.len() > 50 {
+                let start = recent_events.len() - 50;
+                recent_events = recent_events.split_off(start);
+            }
+            match health {
+                Ok(h) => (Some(h), None),
+                Err(err) => (None, Some(redact_secrets(&err.to_string()))),
+            }
+        }
+        Err(err) => (None, Some(redact_secrets(&err.to_string()))),
+    };
+
+    let adapter_conformance_passed = builtin_adapters()
+        .iter()
+        .all(|a| run_adapter_conformance_suite(a.as_ref()).passed);
+
+    let bundle = DiagnosticsBundle {
+        generated_at: Utc::now(),
+        hexagents_version: env!("CARGO_PKG_VERSION").to_string(),
+        protocol_version: PROTOCOL_VERSION,
+        os: std::env::consts::OS.to_string(),
+        arch: std::env::consts::ARCH.to_string(),
+        rustc_version,
+        herdr_binary: discovery.binary().to_string(),
+        herdr_version,
+        herdr_reachable,
+        herdr_error,
+        storage,
+        storage_error,
+        adapter_conformance_passed,
+        recent_events,
+    };
+
+    if args.json || args.output.is_some() {
+        let serialized = serde_json::to_string_pretty(&bundle)?;
+        return write_output_or_stdout(&serialized, args.output.as_deref());
+    }
+
+    println!(
+        "HexAgents Diagnostics (v{}, protocol v{})",
+        bundle.hexagents_version, bundle.protocol_version
+    );
+    println!("  OS/Arch: {}/{}", bundle.os, bundle.arch);
+    println!(
+        "  Rustc: {}",
+        bundle.rustc_version.as_deref().unwrap_or("unavailable")
+    );
+    println!(
+        "  Herdr: reachable={} version={}",
+        bundle.herdr_reachable,
+        bundle.herdr_version.as_deref().unwrap_or("unavailable")
+    );
+    if let Some(health) = &bundle.storage {
+        println!(
+            "  SQLite WAL: ready={} journal_mode={} foreign_keys={} schema_v{}",
+            health.ready, health.journal_mode, health.foreign_keys, health.schema_version
+        );
+    } else {
+        println!(
+            "  SQLite WAL: unavailable ({})",
+            bundle.storage_error.as_deref().unwrap_or("unknown error")
+        );
+    }
+    println!(
+        "  Adapters conformance: {}",
+        if bundle.adapter_conformance_passed {
+            "PASS"
+        } else {
+            "FAIL"
+        }
+    );
+    println!("  Recent redacted events: {}", bundle.recent_events.len());
     Ok(())
 }

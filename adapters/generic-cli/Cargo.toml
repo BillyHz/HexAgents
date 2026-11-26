@@ -1,0 +1,10 @@
+[package]
+name = "hexagents-adapter-generic-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Conservative PTY-only Generic CLI fallback adapter for HexAgents"
+
+[dependencies]
+hexagents-agent-sdk = { path = "../../crates/agent-sdk" }
+hexagents-domain = { path = "../../crates/domain" }

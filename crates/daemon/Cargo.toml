@@ -1,0 +1,18 @@
+[package]
+name = "hexagents-daemon"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Shared HexAgents orchestration service and cross-platform local IPC daemon"
+
+[dependencies]
+chrono.workspace = true
+herdr-client = { path = "../herdr-client" }
+hexagents-domain = { path = "../domain" }
+hexagents-protocol = { path = "../protocol" }
+hexagents-storage = { path = "../storage" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+uuid.workspace = true

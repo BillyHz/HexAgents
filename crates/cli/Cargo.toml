@@ -13,7 +13,15 @@ path = "src/main.rs"
 chrono.workspace = true
 clap.workspace = true
 herdr-client = { path = "../herdr-client" }
+hexagents-adapter-claude = { path = "../../adapters/claude" }
+hexagents-adapter-codex = { path = "../../adapters/codex" }
+hexagents-adapter-cursor = { path = "../../adapters/cursor" }
+hexagents-adapter-generic-cli = { path = "../../adapters/generic-cli" }
+hexagents-adapter-opencode = { path = "../../adapters/opencode" }
+hexagents-agent-sdk = { path = "../agent-sdk" }
 hexagents-domain = { path = "../domain" }
+hexagents-policy = { path = "../policy" }
+hexagents-protocol = { path = "../protocol" }
 hexagents-storage = { path = "../storage" }
 serde.workspace = true
 serde_json.workspace = true

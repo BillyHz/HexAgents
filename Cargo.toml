@@ -4,8 +4,20 @@ members = [
     "crates/domain",
     "crates/storage",
     "crates/herdr-client",
+    "crates/protocol",
+    "crates/workspace",
+    "crates/orchestration",
+    "crates/daemon",
+    "crates/agent-sdk",
+    "crates/policy",
     "crates/cli",
+    "adapters/claude",
+    "adapters/codex",
+    "adapters/opencode",
+    "adapters/cursor",
+    "adapters/generic-cli",
 ]
+exclude = ["apps/desktop/src-tauri"]
 
 [workspace.package]
 version = "0.1.0"

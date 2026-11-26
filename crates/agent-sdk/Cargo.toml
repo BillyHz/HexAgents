@@ -1,0 +1,14 @@
+[package]
+name = "hexagents-agent-sdk"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Pure Rust adapter SDK, conformance test kit, and compatibility matrix generator for HexAgents"
+
+[dependencies]
+chrono.workspace = true
+hexagents-domain = { path = "../domain" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
