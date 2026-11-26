@@ -1,5 +1,17 @@
 # MEMORY — Architecture Decisions & Technical Log
 
+### [2026-11-26] - M1 Completed: Pure Domain, SQLite WAL Storage & QA Security Hardening
+- **Context:** Executed M1 (CLI Vertical Slice) on branch `feat/m1-cli-vertical-slice` to establish `crates/domain`, `crates/storage` (SQLite WAL), recorded fixtures, and full CLI persistence commands.
+- **Resolution:**
+  - Implemented `crates/domain` with zero UI/SQLite/Tokio/`herdr-client` dependencies (`chrono`, `serde`, `serde_json`, `thiserror`, `uuid` only).
+  - Implemented `crates/storage` with `rusqlite` (`bundled`), `PRAGMA journal_mode = WAL`, `PRAGMA foreign_keys = ON`, `PRAGMA busy_timeout = 5000`, mandatory secret redaction before write, and `reconstruct_run`.
+  - Extended `crates/herdr-client` with protocol v22 `workspace.create`, `pane.split`, `agent.start`, and `agent.prompt`.
+  - **QA Security Fixes Caught & Resolved:**
+    1. Fixed `redact_key_value_assignments` in `crates/domain/src/redaction.rs` so quoted JSON keys in plain-text terminal logs (`"password":"..."`, `"secret":"..."`) are redacted instead of bypassed.
+    2. Hardened `ApprovalRequest::approve` (rejects non-`Pending` requests, preventing re-approval of `Denied` requests), `ApprovalToken::issue` (rejects expired requests), and bound `ApprovalToken` to `run_id` (`validate_and_consume_for_run`).
+  - **Verification:** `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo test --workspace` (**59 passed, 0 failed**) all green.
+- **Impact:** M1 is complete and approved (`7d55daf`, `3686de7`). M2 (Tauri 2 Desktop Client) can expose these same Rust services cleanly behind narrow Tauri commands without duplicating business logic.
+
 ### [2026-11-26] - M0 Verified: Windows Named Pipe Transport & Herdr Protocol v22 Findings
 - **Context:** Executed M0 (Runtime Feasibility) by implementing `crates/herdr-client` and `crates/cli` (`hexagents`) and validating against local `herdr 0.9.3` (protocol 22, schema version 1) on Windows.
 - **Resolution:**

@@ -17,10 +17,13 @@
 - [x] Verify Windows Named Pipe (`\\.\pipe\<socket_path>`) and Unix socket behavior with recorded fixtures, mock IPC tests, and live smoke test against local Herdr 0.9.3
 - [x] Document observed Herdr API capabilities and gaps in `MEMORY.md`
 
-## M1 — CLI Vertical Slice
-- [ ] Add `crates/domain`, `crates/protocol`, `crates/storage` (SQLite WAL)
-- [ ] Implement `hexagents workspace open <path>`, `agent list`, `run --agent <name> --prompt <text>`
-- [ ] Persist runs, sessions, and events in SQLite
+## M1 — CLI Vertical Slice (Completed ✅)
+- [x] Add `crates/domain` (pure domain entities, `AgentState` state machine, 7-field `AgentCapabilities`, single-use `ApprovalToken`, linear-time `redact_secrets`)
+- [x] Add `crates/storage` (SQLite WAL mode via `rusqlite` `bundled`, foreign keys, redaction-on-write, `reconstruct_run`)
+- [x] Extend `crates/herdr-client` with `workspace.create`, `pane.split`, `agent.start`, `agent.prompt`
+- [x] Add recorded protocol (`fixtures/protocol/`) and terminal (`fixtures/terminal/`) fixtures
+- [x] Implement `hexagents doctor` (with SQLite WAL health), `workspace open/list`, `agent list`, `run`, `runs`, and `run-show`
+- [x] Verify domain purity, WAL persistence, secret redaction, and CLI E2E tests (59/59 passing)
 
 ## M2 — Desktop Vertical Slice
 - [ ] Create `apps/desktop` (Tauri 2 + React + TypeScript) over shared Rust application services
