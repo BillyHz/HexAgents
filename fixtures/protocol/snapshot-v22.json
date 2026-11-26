@@ -1,0 +1,145 @@
+{
+  "id": "hex-2",
+  "result": {
+    "type": "session_snapshot",
+    "snapshot": {
+      "version": "0.9.3",
+      "protocol": 22,
+      "workspaces": [
+        {
+          "workspace_id": "ws-01",
+          "number": 1,
+          "label": "HexAgents",
+          "focused": true,
+          "pane_count": 2,
+          "tab_count": 1,
+          "active_tab_id": "tab-01",
+          "agent_status": "working",
+          "tokens": {},
+          "worktree": null
+        }
+      ],
+      "tabs": [
+        {
+          "tab_id": "tab-01",
+          "workspace_id": "ws-01",
+          "number": 1,
+          "label": "main",
+          "focused": true,
+          "pane_count": 2,
+          "agent_status": "working"
+        }
+      ],
+      "panes": [
+        {
+          "pane_id": "pane-01",
+          "terminal_id": "term-01",
+          "workspace_id": "ws-01",
+          "tab_id": "tab-01",
+          "focused": true,
+          "agent_status": "working",
+          "revision": 42,
+          "agent": "claude",
+          "display_agent": "Claude Code",
+          "label": "claude-1",
+          "title": "Claude Code - HexAgents",
+          "terminal_title": "Claude Code - HexAgents",
+          "terminal_title_stripped": "Claude Code - HexAgents",
+          "cwd": "/repos/HexAgents",
+          "foreground_cwd": "/repos/HexAgents",
+          "agent_session": {
+            "source": "claude",
+            "agent": "claude",
+            "kind": "session_id",
+            "value": "claude-sess-001"
+          },
+          "restore_error": null,
+          "state_labels": {},
+          "tokens": {}
+        },
+        {
+          "pane_id": "pane-02",
+          "terminal_id": "term-02",
+          "workspace_id": "ws-01",
+          "tab_id": "tab-01",
+          "focused": false,
+          "agent_status": "blocked",
+          "revision": 17,
+          "agent": "codex",
+          "display_agent": "Codex CLI",
+          "label": "codex-1",
+          "title": "Codex CLI - HexAgents",
+          "terminal_title": "Codex CLI - HexAgents",
+          "terminal_title_stripped": "Codex CLI - HexAgents",
+          "cwd": "/repos/HexAgents",
+          "foreground_cwd": "/repos/HexAgents",
+          "agent_session": null,
+          "restore_error": null,
+          "state_labels": {},
+          "tokens": {}
+        }
+      ],
+      "agents": [
+        {
+          "terminal_id": "term-01",
+          "pane_id": "pane-01",
+          "workspace_id": "ws-01",
+          "tab_id": "tab-01",
+          "focused": true,
+          "agent_status": "working",
+          "revision": 42,
+          "agent": "claude",
+          "display_agent": "Claude Code",
+          "name": "claude-1",
+          "title": "Claude Code - HexAgents",
+          "terminal_title": "Claude Code - HexAgents",
+          "terminal_title_stripped": "Claude Code - HexAgents",
+          "cwd": "/repos/HexAgents",
+          "foreground_cwd": "/repos/HexAgents",
+          "agent_session": {
+            "source": "claude",
+            "agent": "claude",
+            "kind": "session_id",
+            "value": "claude-sess-001"
+          },
+          "interactive_ready": true,
+          "launch_pending": false,
+          "screen_detection_skipped": false,
+          "state_change_seq": 5,
+          "completion_seq": null,
+          "state_labels": {},
+          "tokens": {}
+        },
+        {
+          "terminal_id": "term-02",
+          "pane_id": "pane-02",
+          "workspace_id": "ws-01",
+          "tab_id": "tab-01",
+          "focused": false,
+          "agent_status": "blocked",
+          "revision": 17,
+          "agent": "codex",
+          "display_agent": "Codex CLI",
+          "name": "codex-1",
+          "title": "Codex CLI - HexAgents",
+          "terminal_title": "Codex CLI - HexAgents",
+          "terminal_title_stripped": "Codex CLI - HexAgents",
+          "cwd": "/repos/HexAgents",
+          "foreground_cwd": "/repos/HexAgents",
+          "agent_session": null,
+          "interactive_ready": true,
+          "launch_pending": false,
+          "screen_detection_skipped": false,
+          "state_change_seq": 3,
+          "completion_seq": null,
+          "state_labels": {},
+          "tokens": {}
+        }
+      ],
+      "layouts": [],
+      "focused_workspace_id": "ws-01",
+      "focused_tab_id": "tab-01",
+      "focused_pane_id": "pane-01"
+    }
+  }
+}

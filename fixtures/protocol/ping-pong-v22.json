@@ -1,0 +1,23 @@
+{
+  "request": {
+    "id": "hex-1",
+    "method": "ping",
+    "params": {}
+  },
+  "response": {
+    "id": "hex-1",
+    "result": {
+      "type": "pong",
+      "version": "0.9.3",
+      "protocol": 22,
+      "capabilities": {
+        "live_handoff": false,
+        "detached_server_daemon": false,
+        "endpoint_protocol_generation": 1,
+        "health_check": true,
+        "ssh_agent_registration": false,
+        "surface_interest": true
+      }
+    }
+  }
+}

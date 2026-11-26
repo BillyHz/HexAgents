@@ -1,0 +1,6 @@
+{"event":"pane_agent_detected","data":{"pane_id":"pane-01","workspace_id":"ws-01","agent":"claude","final_status":null,"released":false}}
+{"event":"pane.agent_status_changed","data":{"pane_id":"pane-01","workspace_id":"ws-01","agent_status":"working","agent":"claude","display_agent":"Claude Code","title":"Claude Code - HexAgents","state_labels":{}}}
+{"event":"pane_output_changed","data":{"pane_id":"pane-01","workspace_id":"ws-01","revision":43}}
+{"event":"pane.agent_status_changed","data":{"pane_id":"pane-01","workspace_id":"ws-01","agent_status":"blocked","agent":"claude","display_agent":"Claude Code","title":"Claude Code - HexAgents","state_labels":{"reason":"awaiting_user_approval"}}}
+{"event":"pane.agent_status_changed","data":{"pane_id":"pane-01","workspace_id":"ws-01","agent_status":"done","agent":"claude","display_agent":"Claude Code","title":"Claude Code - HexAgents","state_labels":{}}}
+{"event":"pane.output_matched","data":{"pane_id":"pane-01","matched_line":"test result: ok. 12 passed; 0 failed","read":{"pane_id":"pane-01","workspace_id":"ws-01","tab_id":"tab-01","source":"recent","format":"text","text":"running 12 tests\ntest result: ok. 12 passed; 0 failed\n","revision":44,"truncated":false}}}

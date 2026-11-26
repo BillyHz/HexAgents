@@ -16,9 +16,11 @@ pub use discovery::{
 };
 pub use error::{HerdrError, Result};
 pub use protocol::{
-    AgentInfo, AgentSessionInfo, AgentStatus, EventsSubscribeParams, HerdrEvent,
+    AgentInfo, AgentPromptParams, AgentPromptedResult, AgentSessionInfo, AgentStartParams,
+    AgentStartedResult, AgentStatus, EventsSubscribeParams, HerdrEvent,
     MIN_SUPPORTED_PROTOCOL_VERSION, PaneAgentDetectedEvent, PaneAgentStatusChangedEvent, PaneInfo,
-    PaneOutputChangedEvent, PaneOutputMatchedEvent, PaneReadParams, PaneReadResult, PongResult,
-    ReadFormat, ReadSource, ServerCapabilities, SessionSnapshot, Subscription,
-    TARGET_PROTOCOL_VERSION, TabInfo, WireEventEnvelope, WorkspaceInfo,
+    PaneOutputChangedEvent, PaneOutputMatchedEvent, PaneReadParams, PaneReadResult,
+    PaneSplitParams, PongResult, ReadFormat, ReadSource, ServerCapabilities, SessionSnapshot,
+    SplitDirection, Subscription, TARGET_PROTOCOL_VERSION, TabInfo, WireEventEnvelope,
+    WorkspaceCreateParams, WorkspaceCreatedResult, WorkspaceInfo,
 };

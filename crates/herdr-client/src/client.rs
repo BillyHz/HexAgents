@@ -6,11 +6,13 @@ use serde::de::DeserializeOwned;
 use crate::discovery::HerdrDiscovery;
 use crate::error::{HerdrError, Result};
 use crate::protocol::{
-    AgentInfo, AgentListResponse, EmptyParams, EventsSubscribeParams, HerdrEvent,
-    MIN_SUPPORTED_PROTOCOL_VERSION, PaneInfo, PaneListParams, PaneListResponse, PaneReadParams,
-    PaneReadResponse, PaneReadResult, PaneSendInputParams, PaneSendKeysParams, PaneSendTextParams,
-    PongResult, RequestEnvelope, SessionSnapshot, SessionSnapshotResponse, Subscription,
-    WireEventEnvelope, WireResponse, WorkspaceInfo, WorkspaceListResponse,
+    AgentInfo, AgentListResponse, AgentPromptParams, AgentPromptedResult, AgentStartParams,
+    AgentStartedResult, EmptyParams, EventsSubscribeParams, HerdrEvent,
+    MIN_SUPPORTED_PROTOCOL_VERSION, PaneInfo, PaneInfoResponse, PaneListParams, PaneListResponse,
+    PaneReadParams, PaneReadResponse, PaneReadResult, PaneSendInputParams, PaneSendKeysParams,
+    PaneSendTextParams, PaneSplitParams, PongResult, RequestEnvelope, SessionSnapshot,
+    SessionSnapshotResponse, Subscription, WireEventEnvelope, WireResponse, WorkspaceCreateParams,
+    WorkspaceCreatedResult, WorkspaceInfo, WorkspaceListResponse,
 };
 use crate::transport::LineTransport;
 
@@ -162,6 +164,33 @@ impl HerdrClient {
             .call_typed("agent.list", EmptyParams::default(), "agent_list")
             .await?;
         Ok(response.agents)
+    }
+
+    /// Creates a new Herdr workspace with an initial tab and root pane (`workspace.create`).
+    pub async fn create_workspace(
+        &mut self,
+        params: WorkspaceCreateParams,
+    ) -> Result<WorkspaceCreatedResult> {
+        self.call_typed("workspace.create", params, "workspace_created")
+            .await
+    }
+
+    /// Splits an existing pane to create a new pane (`pane.split`).
+    pub async fn split_pane(&mut self, params: PaneSplitParams) -> Result<PaneInfo> {
+        let response: PaneInfoResponse = self.call_typed("pane.split", params, "pane_info").await?;
+        Ok(response.pane)
+    }
+
+    /// Starts a named agent in an existing Herdr pane (`agent.start`).
+    pub async fn start_agent(&mut self, params: AgentStartParams) -> Result<AgentStartedResult> {
+        self.call_typed("agent.start", params, "agent_started")
+            .await
+    }
+
+    /// Sends a prompt directly to a Herdr-managed agent target (`agent.prompt`).
+    pub async fn prompt_agent(&mut self, params: AgentPromptParams) -> Result<AgentPromptedResult> {
+        self.call_typed("agent.prompt", params, "agent_prompted")
+            .await
     }
 
     /// Sends literal text to a pane (`pane.send_text`).

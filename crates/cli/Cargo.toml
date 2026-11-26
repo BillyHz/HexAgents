@@ -10,8 +10,12 @@ name = "hexagents"
 path = "src/main.rs"
 
 [dependencies]
+chrono.workspace = true
 clap.workspace = true
 herdr-client = { path = "../herdr-client" }
+hexagents-domain = { path = "../domain" }
+hexagents-storage = { path = "../storage" }
 serde.workspace = true
 serde_json.workspace = true
+thiserror.workspace = true
 tokio.workspace = true

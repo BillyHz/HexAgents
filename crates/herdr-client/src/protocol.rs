@@ -81,6 +81,64 @@ pub struct PaneListParams {
     pub workspace_id: Option<String>,
 }
 
+/// Parameters for `workspace.create`.
+#[derive(Debug, Clone, Default, Serialize)]
+pub struct WorkspaceCreateParams {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cwd: Option<String>,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub env: BTreeMap<String, String>,
+    pub focus: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub label: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub source_workspace_id: Option<String>,
+}
+
+/// Split direction for `pane.split`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SplitDirection {
+    Right,
+    Down,
+}
+
+/// Parameters for `pane.split`.
+#[derive(Debug, Clone, Serialize)]
+pub struct PaneSplitParams {
+    pub direction: SplitDirection,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cwd: Option<String>,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub env: BTreeMap<String, String>,
+    pub focus: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ratio: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub target_pane_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub workspace_id: Option<String>,
+}
+
+/// Parameters for `agent.start`.
+#[derive(Debug, Clone, Serialize)]
+pub struct AgentStartParams {
+    pub name: String,
+    pub kind: String,
+    pub pane_id: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub args: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub timeout_ms: Option<u64>,
+}
+
+/// Parameters for `agent.prompt`.
+#[derive(Debug, Clone, Serialize)]
+pub struct AgentPromptParams {
+    pub target: String,
+    pub text: String,
+}
+
 /// Parameters for `pane.send_text`.
 #[derive(Debug, Clone, Serialize)]
 pub struct PaneSendTextParams {
@@ -476,6 +534,34 @@ pub(crate) struct AgentListResponse {
 #[derive(Debug, Clone, Deserialize)]
 pub(crate) struct PaneReadResponse {
     pub read: PaneReadResult,
+}
+
+/// Result payload returned by `workspace.create` (`result.type == "workspace_created"`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WorkspaceCreatedResult {
+    pub workspace: WorkspaceInfo,
+    pub tab: TabInfo,
+    pub root_pane: PaneInfo,
+}
+
+/// Wrapper for `pane.split` response result (`result.type == "pane_info"`).
+#[derive(Debug, Clone, Deserialize)]
+pub(crate) struct PaneInfoResponse {
+    pub pane: PaneInfo,
+}
+
+/// Result payload returned by `agent.start` (`result.type == "agent_started"`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AgentStartedResult {
+    pub agent: AgentInfo,
+    #[serde(default)]
+    pub argv: Vec<String>,
+}
+
+/// Result payload returned by `agent.prompt` (`result.type == "agent_prompted"`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AgentPromptedResult {
+    pub agent: AgentInfo,
 }
 
 /// Raw wire envelope emitted on a subscribed connection.
