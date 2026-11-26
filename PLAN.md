@@ -1,0 +1,41 @@
+# PLAN — HexAgents Execution Roadmap
+
+## Phase 0: Repository & Documentation Scaffolding
+- [x] Initialize Git repository (`main`) and configure `origin` (`https://github.com/BillyHz/HexAgents.git`)
+- [x] Create persistent agent documentation (`AGENTS.md`, `PRD.md`, `PLAN.md`, `MEMORY.md`, `CHECKLIST.md`, `design/tokens.css`, `.gitignore`, `.env.example`)
+- [x] Capture local Herdr API schema fixture (`fixtures/herdr/schema-v0.9.3-p22.json`)
+- [x] Write `docs/architecture/ADR-001-external-herdr-runtime.md`
+
+## M0 — Runtime Feasibility (Current Active Milestone)
+**Outcome:** HexAgents can control Herdr without modifying Herdr.
+- [ ] Create Cargo workspace (`Cargo.toml`) with `crates/herdr-client` and `crates/cli`
+- [ ] Discover or start a local Herdr server (`herdr status` / socket path resolution)
+- [ ] Implement newline-delimited JSON socket client (`ping`, capability/protocol negotiation, snapshot, event subscription)
+- [ ] Implement pane listing, workspace listing, and detected agent state display
+- [ ] Implement sending input (`send_input` / `pane` send) and reading pane output
+- [ ] Implement `hexagents` M0 CLI commands (`doctor`, `panes`, `agents`, `watch`, `send`, `read`)
+- [ ] Verify Windows AF_UNIX socket behavior with recorded fixtures and live smoke test against local Herdr 0.9.3
+- [ ] Document observed Herdr API capabilities and any gaps in `MEMORY.md`
+
+## M1 — CLI Vertical Slice
+- [ ] Add `crates/domain`, `crates/protocol`, `crates/storage` (SQLite WAL)
+- [ ] Implement `hexagents workspace open <path>`, `agent list`, `run --agent <name> --prompt <text>`
+- [ ] Persist runs, sessions, and events in SQLite
+
+## M2 — Desktop Vertical Slice
+- [ ] Create `apps/desktop` (Tauri 2 + React + TypeScript) over shared Rust application services
+- [ ] Constrained Tauri command surface, live terminal view, blocked-agent notifications, reconnect state recovery
+
+## M3 — Parallel Isolated Execution
+- [ ] Add `crates/orchestration` and `crates/workspace` (exclusive Git worktree leases)
+- [ ] Bounded parallel scheduling, per-task diff/artifact capture, seam-check task, safe cleanup
+
+## M4 — First-Class Adapters
+- [ ] Add `crates/agent-sdk` and adapters for `claude`, `codex`, `opencode`, `cursor`, and `generic-cli`
+- [ ] Conformance test kit and evidence-backed compatibility matrix
+
+## M5 — Approvals and Policy
+- [ ] Add `crates/policy` with single-use approval tokens, command/path policies, secret redaction, adversarial tests
+
+## M6 — Public Preview
+- [ ] Signed installers, redacted diagnostics bundle, crash-safe recovery, quick-start docs

@@ -1,0 +1,34 @@
+# Rust
+/target/
+**/*.rs.bk
+Cargo.lock
+
+# Node / Tauri
+node_modules/
+dist/
+build/
+.pnpm-store/
+apps/desktop/src-tauri/target/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# SQLite local state
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+# AI / temporary outputs
+generado/
+*.log
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
