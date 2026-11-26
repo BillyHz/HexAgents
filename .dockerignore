@@ -1,0 +1,25 @@
+# Version control and CI metadata
+.git/
+.gitignore
+.github/
+
+# Build outputs and package caches
+target/
+apps/desktop/dist/
+apps/desktop/src-tauri/target/
+node_modules/
+
+# Local environment files and runtime databases
+.env
+.env.*
+*.db*
+*.sqlite*
+
+# Generated artifacts, logs, and non-runtime project docs
+generado/
+*.log
+logs/
+design/
+docs/
+odd/
+assets/

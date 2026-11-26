@@ -1,0 +1,32 @@
+services:
+  hexagents:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: hexagents:local
+    # Run as dedicated non-root user (UID/GID 10001)
+    user: "10001:10001"
+    # Harden root filesystem; allow ephemeral writes only in /tmp
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      HEXAGENTS_DB_PATH: /var/lib/hexagents/hexagents.db
+      RUST_LOG: ${RUST_LOG:-info}
+    volumes:
+      - hexagents_data:/var/lib/hexagents
+    healthcheck:
+      test: ["CMD", "hexagents", "doctor", "--json"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    restart: unless-stopped
+
+volumes:
+  hexagents_data:
+    driver: local
