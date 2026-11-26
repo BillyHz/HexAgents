@@ -1,0 +1,9 @@
+{
+  "$schema": "https://schema.tauri.app/config/2/capability",
+  "identifier": "default",
+  "description": "Least-privilege default capability for the HexAgents main window. No shell or unrestricted filesystem permissions are granted.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default"
+  ]
+}
